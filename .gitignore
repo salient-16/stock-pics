@@ -2,7 +2,7 @@
 node_modules/
 .next/
 .vscode/
-# Environment
+# Environment variables
 .env
 .env.local
 .env.development.local
@@ -23,4 +23,3 @@ prisma/dev.db
 prisma/dev.db-journal
 # Cloudinary
 cloudinary/
-# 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
