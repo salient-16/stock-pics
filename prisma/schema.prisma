@@ -1,0 +1,79 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  role      Role     @default(BUYER)
+  createdAt DateTime @default(now())
+
+  photos Photo[]
+  orders Order[]
+  likes  Like[]
+}
+
+model Photo {
+  id                  String   @id @default(cuid())
+  title               String
+  imageUrl            String      // Watermarked version for display
+  originalImageUrl    String?     // Original without watermark (for download)
+  cloudinaryPublicId  String?     // Cloudinary public ID
+  price               Int
+  approved            Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  likesCount          Int      @default(0)
+  saves               Int      @default(0)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  orders Order[]
+  likes  Like[]
+}
+
+model Order {
+  id        String   @id @default(cuid())
+  amount    Int
+  status    OrderStatus
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  photoId String
+  photo   Photo  @relation(fields: [photoId], references: [id])
+
+  @@unique([userId, photoId])
+}
+
+model Like {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  photoId String
+  photo   Photo  @relation(fields: [photoId], references: [id])
+
+  @@unique([userId, photoId])
+}
+
+enum Role {
+  ADMIN
+  BUYER
+  PHOTOGRAPHER
+}
+
+enum OrderStatus {
+  PAID
+  PENDING
+  CANCELLED
+}
